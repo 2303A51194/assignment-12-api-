@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FoodFinder — Swiggy Style (Orange)</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b0f17;
+      --accent:#ff6a00;
+      --accent-2:#ff8a33;
+      --text:#f8fafc;
+      --muted:#9aa4b2;
+      --glass: rgba(255,255,255,0.03);
+      --radius:16px;
+      --shadow: 0 10px 30px rgba(2,6,23,0.6);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Roboto,'Segoe UI',Arial;background:linear-gradient(180deg,#071226 0%, #0b1a2a 100%);color:var(--text);-webkit-font-smoothing:antialiased}
+
+    header{position:sticky;top:0;z-index:30;padding:18px 20px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,0.03);display:flex;align-items:center;gap:18px}
+    .logo{display:flex;align-items:center;gap:12px}
+    .brand{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:800;color:#081017;font-size:18px}
+    h1{margin:0;font-size:20px}
+    .tagline{font-size:13px;color:var(--muted)}
+
+    /* search area */
+    .search-wrap{display:flex;gap:12px;align-items:center;margin-left:auto}
+    .search{display:flex;align-items:center;gap:10px;background:var(--card);padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);min-width:420px}
+    .search input{flex:1;background:transparent;border:0;outline:none;color:var(--text);font-size:15px}
+    .chip-row{display:flex;gap:8px;margin-left:20px}
+    .chip{padding:8px 12px;border-radius:999px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);cursor:pointer;font-size:13px}
+    .chip.active{background:linear-gradient(90deg, rgba(255,106,0,0.12), rgba(255,138,51,0.08));border-color:transparent;color:var(--text)}
+
+    .controls{display:flex;gap:8px;align-items:center}
+    .icon-btn{background:transparent;border:1px solid rgba(255,255,255,0.03);padding:10px;border-radius:10px;color:var(--text);cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));border:0;padding:10px 14px;border-radius:12px;color:#071017;cursor:pointer}
+
+    #locationBtn{background:transparent;border:1px solid rgba(255,255,255,0.03);padding:10px;border-radius:10px;color:var(--text);cursor:pointer}
+
+    main{padding:24px}
+    .layout{display:flex;gap:22px}
+    .left{width:320px}
+    .right{flex:1}
+
+    /* sidebar */
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:14px;padding:14px;border:1px solid rgba(255,255,255,0.03)}
+    .section-title{font-size:13px;color:var(--muted);margin-bottom:10px}
+    .category{display:flex;flex-direction:column;gap:8px}
+    .cat-item{padding:10px;border-radius:10px;display:flex;align-items:center;gap:10px;cursor:pointer;border:1px solid rgba(255,255,255,0.02);background:transparent;color:var(--text)}
+    .cat-item.active{background:linear-gradient(90deg, rgba(255,106,0,0.08), rgba(255,138,51,0.05));border-color:transparent}
+
+    /* grid */
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,0.03);box-shadow:var(--shadow);display:flex;flex-direction:column}
+    .thumb{width:100%;height:160px;object-fit:cover}
+    .card-body{padding:12px;display:flex;flex-direction:column;gap:8px}
+    .title-row{display:flex;align-items:center;gap:10px}
+    .title{font-weight:700;font-size:16px}
+    .sub{font-size:13px;color:var(--muted)}
+    .addr{font-size:12px;color:var(--muted)}
+    .card-foot{display:flex;gap:8px;margin-top:8px}
+    .fav{margin-left:auto;border:0;background:transparent;font-size:18px;color:var(--accent);cursor:pointer}
+    .select{flex:1;background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px;border-radius:10px;color:var(--text);cursor:pointer}
+    .select.selected{background:var(--accent);color:#071017;border:0}
+
+    /* bottom nav */
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+
+    /* responsive */
+    @media (max-width:1000px){.left{display:none}.search{min-width:240px}}
+    @media (max-width:640px){header{flex-direction:column;align-items:flex-start}.search-wrap{width:100%}.search{width:100%;min-width:0}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="brand">FF</div>
+      <div>
+        <h1>FoodFinder</h1>
+        <div class="tagline">Discover dishes — Swiggy-style experience</div>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <div class="search" role="search">
+        <input id="globalSearch" placeholder="Search dishes, restaurants or cities..." />
+        <button id="searchBtn" class="btn-primary">Search</button>
+      </div>
+
+      <div class="chip-row" id="chipRow">
+        <!-- chips injected -->
+      </div>
+
+      <div class="controls">
+        <button id="favTab" class="icon-btn" title="Favorites">♥ <span id="favCount" style="margin-left:6px;color:var(--accent)"></span></button>
+        <button id="cartTab" class="icon-btn" title="Cart">🛒 <span id="cartCount" style="margin-left:6px;color:var(--accent)"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="layout">
+      <aside class="left">
+        <div class="panel">
+          <div class="section-title">Cuisine</div>
+          <div id="cuisineList" class="category"></div>
+          <div style="height:12px"></div>
+          <div class="section-title">Top Categories</div>
+          <div id="sideCats" class="category"></div>
+        </div>
+      </aside>
+
+      <section class="right">
+        <div id="resultsArea"></div>
+        <footer>Built with TheMealDB • Demo data • LocalStorage for favorites/cart</footer>
+      </section>
+    </div>
+  </main>
+
+  <template id="cardT">
+    <div class="card">
+      <img class="thumb" alt="meal image">
+      <div class="card-body">
+        <div class="title-row">
+          <div>
+            <div class="title"></div>
+            <div class="sub"></div>
+          </div>
+          <div style="margin-left:auto;text-align:right">
+            <div class="addr"></div>
+            <button class="fav" title="Favorite">♡</button>
+          </div>
+        </div>
+        <div class="ingredients"></div>
+        <div class="card-foot">
+          <button class="select">Select</button>
+          <a class="btn-map" href="#" target="_blank" style="padding:8px 12px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.04);text-decoration:none;color:var(--text)">Map</a>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <script>
+    const apiBase = 'https://www.themealdb.com/api/json/v1/1';
+    const chipRow = document.getElementById('chipRow');
+    const cuisineList = document.getElementById('cuisineList');
+    const sideCats = document.getElementById('sideCats');
+    const resultsArea = document.getElementById('resultsArea');
+    const cardT = document.getElementById('cardT');
+    const globalSearch = document.getElementById('globalSearch');
+    const searchBtn = document.getElementById('searchBtn');
+    const favTab = document.getElementById('favTab');
+    const cartTab = document.getElementById('cartTab');
+    const favCount = document.getElementById('favCount');
+    const cartCount = document.getElementById('cartCount');
+
+    let activeCuisine = 'Indian';
+    let activeCategory = '';
+    let currentView = 'explore';
+
+    function getFavorites(){try{return JSON.parse(localStorage.getItem('ff_favs')||'[]')}catch(e){return []}}
+    function saveFavorites(arr){localStorage.setItem('ff_favs',JSON.stringify(arr)); updateCounters();}
+    function getCart(){try{return JSON.parse(localStorage.getItem('ff_cart')||'[]')}catch(e){return []}}
+    function saveCart(arr){localStorage.setItem('ff_cart',JSON.stringify(arr)); updateCounters();}
+    function isFav(id){return getFavorites().some(m=>m.idMeal===id)}
+    function isInCart(id){return getCart().some(m=>m.idMeal===id)}
+
+    function updateCounters(){favCount.textContent = getFavorites().length || ''; cartCount.textContent = getCart().length || '';}
+
+    async function fetchJSON(url){const res = await fetch(url); if(!res.ok) throw new Error('Network error'); return res.json();}
+
+    async function loadAreas(){const data = await fetchJSON(`${apiBase}/list.php?a=list`); return data.meals.map(m=>m.strArea).sort();}
+    async function loadCategories(){const data = await fetchJSON(`${apiBase}/list.php?c=list`); return data.meals.map(m=>m.strCategory).sort();}
+    async function filterByArea(area){if(!area) return []; const data = await fetchJSON(`${apiBase}/filter.php?a=${encodeURIComponent(area)}`); return data.meals||[]}
+    async function filterByCategory(cat){if(!cat) return []; const data = await fetchJSON(`${apiBase}/filter.php?c=${encodeURIComponent(cat)}`); return data.meals||[]}
+    async function lookupMeal(id){const data = await fetchJSON(`${apiBase}/lookup.php?i=${id}`); return data.meals && data.meals[0];}
+
+    function getIngredients(meal){const arr=[]; for(let i=1;i<=20;i++){const ing=meal[`strIngredient${i}`];const measure=meal[`strMeasure${i}`]; if(ing && ing.trim()){arr.push(`${ing} ${measure||''}`)} else break;} return arr.slice(0,5).join(', ')+(arr.length>5?'...':'')}
+
+    function makeCard(meal){const node = cardT.content.cloneNode(true); const card = node.querySelector('.card'); card.querySelector('.thumb').src = meal.strMealThumb; card.querySelector('.thumb').alt = meal.strMeal; card.querySelector('.title').textContent = meal.strMeal; card.querySelector('.sub').textContent = meal.strCategory || meal.strArea || ''; card.querySelector('.addr').textContent = `${Math.floor(Math.random()*900)+1} Food Street, ${meal.strArea||'Unknown'}`; card.querySelector('.ingredients').textContent = 'Ingredients: '+getIngredients(meal);
+
+      const mapBtn = card.querySelector('.btn-map'); mapBtn.href = `https://maps.google.com/maps?q=${encodeURIComponent(meal.strMeal + ' ' + meal.strArea)}`;
+
+      const favBtn = card.querySelector('.fav'); function refreshFav(){favBtn.textContent = isFav(meal.idMeal)?'♥':'♡'} refreshFav(); favBtn.addEventListener('click',()=>{const favs=getFavorites(); const exists=favs.find(m=>m.idMeal===meal.idMeal); if(exists){saveFavorites(favs.filter(m=>m.idMeal!==meal.idMeal))} else {favs.push(meal); saveFavorites(favs)} refreshFav(); if(currentView==='favs') render();});
+
+      const selectBtn = card.querySelector('.select'); function refreshSelect(){ if(isInCart(meal.idMeal)){selectBtn.textContent='Selected'; selectBtn.classList.add('selected')} else {selectBtn.textContent='Select'; selectBtn.classList.remove('selected')} } refreshSelect(); selectBtn.addEventListener('click',()=>{const cart=getCart(); const exists=cart.find(m=>m.idMeal===meal.idMeal); if(exists){saveCart(cart.filter(m=>m.idMeal!==meal.idMeal))} else {cart.push(meal); saveCart(cart)} refreshSelect(); if(currentView==='cart') render();});
+
+      return card; }
+
+    async function renderExplore(query){resultsArea.innerHTML = '<div class="panel" style="padding:22px;text-align:center;color:var(--muted)">Searching — please wait...</div>';
+      try{
+        // Force Indian default
+        const area = activeCuisine || 'Indian';
+        const cat = activeCategory || '';
+
+        let byArea = await filterByArea(area);
+        let byCat = cat ? await filterByCategory(cat) : [];
+
+        let ids = new Map();
+        if(area && cat){const catIds = new Set(byCat.map(m=>m.idMeal)); byArea.forEach(m=>{ if(catIds.has(m.idMeal)) ids.set(m.idMeal,m) });}
+        else if(area){byArea.forEach(m=>ids.set(m.idMeal,m))}
+        else if(cat){byCat.forEach(m=>ids.set(m.idMeal,m))}
+
+        // If user searched, also include filter by name (simple)
+        if(query && query.trim()){
+          // try search endpoint
+          try{ const sdata = await fetchJSON(`${apiBase}/search.php?s=${encodeURIComponent(query.trim())}`); if(sdata.meals){ sdata.meals.forEach(m=>ids.set(m.idMeal,{idMeal:m.idMeal, strMeal:m.strMeal})) } } catch(e){}
+        }
+
+        let list = Array.from(ids.values());
+        if(list.length===0){ resultsArea.innerHTML = '<div class="panel" style="padding:22px;text-align:center;color:var(--muted)">No dishes found for those filters.</div>'; return; }
+        list = list.slice(0,36);
+        const detailed = await Promise.all(list.map(m=>lookupMeal(m.idMeal)));
+        resultsArea.innerHTML = '';
+        const grid = document.createElement('div'); grid.className='grid'; resultsArea.appendChild(grid);
+        for(const meal of detailed){ if(meal) grid.appendChild(makeCard(meal)); }
+      }catch(err){ console.error(err); resultsArea.innerHTML = '<div class="panel" style="padding:22px;text-align:center;color:var(--muted)">Network or API error.</div>' }
+    }
+
+    function renderFavorites(){currentView='favs'; resultsArea.innerHTML=''; const favs = getFavorites(); if(!favs.length){ resultsArea.innerHTML = '<div class="panel" style="padding:22px;text-align:center;color:var(--muted)">No favorites yet — add some from Explore.</div>'; return;} const grid = document.createElement('div'); grid.className='grid'; resultsArea.appendChild(grid); favs.forEach(f=>grid.appendChild(makeCard(f)))}
+    function renderCart(){currentView='cart'; resultsArea.innerHTML=''; const cart = getCart(); if(!cart.length){ resultsArea.innerHTML = '<div class="panel" style="padding:22px;text-align:center;color:var(--muted)">No items selected. Add some from Explore.</div>'; return;} const grid = document.createElement('div'); grid.className='grid'; resultsArea.appendChild(grid); cart.forEach(c=>grid.appendChild(makeCard(c))); const checkout = document.createElement('button'); checkout.className='btn-primary'; checkout.textContent = 'Checkout ('+cart.length+')'; checkout.style.cssText = 'display:block;margin:18px auto;padding:12px 18px;border-radius:12px'; resultsArea.appendChild(checkout); checkout.onclick = ()=>{alert('Demo checkout with '+cart.length+' items'); saveCart([]); renderExplore();}
+    }
+
+    function render(){ if(currentView==='explore'){ renderExplore(globalSearch.value); } else if(currentView==='favs'){ renderFavorites(); } else { renderCart(); } }
+
+    async function init(){ try{ const areas = await loadAreas(); const cats = await loadCategories(); // populate chips
+        const topCats = ['Breakfast','Starter','Side','Dessert','Chicken','Vegetarian','Vegan'];
+        chipRow.innerHTML = topCats.map(c=>`<button class="chip">${c}</button>`).join('');
+        document.querySelectorAll('.chip').forEach(btn=>{ btn.addEventListener('click', ()=>{ document.querySelectorAll('.chip').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); activeCategory = btn.textContent; currentView='explore'; renderExplore(); }); });
+
+        cuisineList.innerHTML = areas.map(a=>`<div class="cat-item" data-area="${a}">${a}</div>`).join('');
+        document.querySelectorAll('.cat-item').forEach(it=>{ it.addEventListener('click', ()=>{ document.querySelectorAll('.cat-item').forEach(x=>x.classList.remove('active')); it.classList.add('active'); activeCuisine = it.dataset.area; currentView='explore'; renderExplore(); }) });
+
+        // sidebar categories
+        sideCats.innerHTML = cats.slice(0,8).map(c=>`<div class="cat-item" data-cat="${c}">${c}</div>`).join('');
+        document.querySelectorAll('#sideCats .cat-item').forEach(it=>{ it.addEventListener('click', ()=>{ document.querySelectorAll('#sideCats .cat-item').forEach(x=>x.classList.remove('active')); it.classList.add('active'); activeCategory = it.dataset.cat; currentView='explore'; renderExplore(); }) });
+
+      }catch(e){ console.error(e); }
+
+      // events
+      searchBtn.addEventListener('click', ()=>{ currentView='explore'; renderExplore(globalSearch.value); });
+      globalSearch.addEventListener('keydown',(e)=>{ if(e.key==='Enter') searchBtn.click(); });
+      favTab.addEventListener('click', ()=>{ currentView='favs'; renderFavorites(); });
+      cartTab.addEventListener('click', ()=>{ currentView='cart'; renderCart(); });
+
+      updateCounters(); renderExplore();
+    }
+
+    init();
+  </script>
+</body>
+</html>
